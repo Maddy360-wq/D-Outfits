@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D Outfits V6.0 | Style • Quality • Confidence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: #121218;
+      --surface-2: #1b1b24;
+      --gold: #e2b842;
+      --gold-soft: #fff0b8;
+      --text: #f7f7fa;
+      --muted: #a9abb8;
+      --border: rgba(226, 184, 66, 0.34);
+      --wa: #25d366;
+      --accent: #f43f5e;
+      --xmas: #dc2626;
+      --emerald: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(ellipse 85% 45% at 50% -8%, rgba(226,184,66,.22), transparent 65%),
+        radial-gradient(circle at 88% 18%, rgba(244,63,94,.12), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .serif { font-family: 'Cormorant Garamond', serif; }
+
+    /* SPLASH (5s auto-fill, solid/opaque, NO loading text, NO skip button) */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(226,184,66,.22), rgba(7,7,10,.99) 56%, #040406 100%);
+      backdrop-filter: blur(24px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+      padding: 24px;
+      transition: opacity .55s ease, visibility .55s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-ring {
+      padding: 12px; border-radius: 26px;
+      border: 1px solid rgba(255,240,184,.48);
+      background: linear-gradient(145deg, #1b1922, #09090d);
+      animation: logoGlow 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes logoGlow {
+      from { box-shadow: 0 0 20px rgba(226,184,66,.28); transform: scale(.98); }
+      to { box-shadow: 0 0 54px rgba(255,240,184,.72); transform: scale(1.03); }
+    }
+    #splash img { width: min(230px, 64vw); max-height: 175px; object-fit: contain; border-radius: 18px; display: block; }
+    .splash-fallback { display: none; flex-direction: column; align-items: center; padding: 14px 22px; text-align: center; }
+    .splash-fallback .brand { font-size: 2.7rem; color: var(--gold); letter-spacing: 3px; }
+    .splash-fallback .sub { font-style: italic; color: var(--gold-soft); font-size: 1.15rem; }
+    .load-bar {
+      width: min(280px, 76vw); height: 8px; border-radius: 999px;
+      background: #171720; overflow: hidden; border: 1px solid rgba(226,184,66,.35);
+    }
+    .load-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--xmas), var(--gold), var(--gold-soft));
+      animation: fill5s 5s linear forwards;
+    }
+    @keyframes fill5s { from { width: 0%; } to { width: 100%; } }
+
+    /* HERO SLIDER WITH INTEGRATED HEADER */
+    .hero-slider { position: relative; height: 445px; overflow: hidden; border-bottom: 1px solid var(--border); }
+    .hero-top-bar {
+      position: absolute; top: 12px; left: 3.5%; right: 3.5%; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .hero-brand {
+      display: flex; align-items: center; gap: 9px; min-width: 0;
+      padding: 6px 11px 6px 6px; border-radius: 15px;
+      background: rgba(9, 9, 13, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+    }
+    .hero-brand img {
+      width: 38px; height: 38px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--gold); flex-shrink: 0;
+    }
+    .hero-brand-text { min-width: 0; line-height: 1.12; }
+    .hero-brand-text .name {
+      font-size: 1.08rem; font-weight: 700; color: var(--gold-soft);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hero-brand-text .desc {
+      font-size: .7rem; color: #e4e4e7;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hero-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      background: rgba(14, 14, 20, 0.9); backdrop-filter: blur(10px);
+      color: var(--text); border: 1px solid var(--border);
+      padding: 7px 9px; border-radius: 11px; cursor: pointer; font-size: .78rem;
+      display: inline-flex; align-items: center; gap: 5px; position: relative; white-space: nowrap;
+      text-decoration: none; transition: .2s ease;
+    }
+    .icon-btn:hover { border-color: var(--gold-soft); color: var(--gold-soft); }
+    .badge {
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      color: #09090b; font-weight: 800; font-size: .68rem; padding: 1px 6px; border-radius: 999px;
+    }
+
+    .menu-wrap { position: relative; }
+    .menu-dropdown {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 235px;
+      background: linear-gradient(180deg, #181822, #101016); border: 1px solid var(--border); border-radius: 16px;
+      padding: 7px; box-shadow: 0 20px 44px rgba(0,0,0,.82); z-index: 1200;
+    }
+    .menu-dropdown.open { display: flex; flex-direction: column; gap: 3px; animation: popIn .18s ease; }
+    .menu-item {
+      width: 100%; background: transparent; color: var(--text); border: none; border-radius: 10px;
+      padding: 10px 12px; text-align: left; cursor: pointer; font-size: .88rem;
+      display: flex; align-items: center; gap: 9px; text-decoration: none;
+    }
+    .menu-item:hover { background: rgba(226,184,66,.12); color: var(--gold-soft); }
+
+    .slides { display: flex; height: 100%; transition: transform .75s cubic-bezier(.22,.61,.36,1); }
+    .slide { min-width: 100%; height: 100%; position: relative; }
+    .slide img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.56) contrast(1.06); }
+    .slide-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(7,7,10,.52) 0%, rgba(7,7,10,.25) 45%, rgba(7,7,10,.94) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 76px 4% 34px;
+    }
+    .campus-tag {
+      display: inline-block; width: fit-content;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      color: #09090b; font-size: .74rem; font-weight: 800;
+      padding: 4px 11px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .slide-overlay h2 { font-size: clamp(1.8rem, 4.1vw, 3.05rem); color: var(--gold-soft); line-height: 1.06; max-width: 780px; }
+    .slide-overlay p { color: #ececf2; max-width: 620px; margin-top: 8px; font-size: .95rem; }
+    .dots { position: absolute; bottom: 14px; right: 4%; display: flex; gap: 8px; z-index: 20; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.35); border: none; cursor: pointer; }
+    .dot.active { width: 26px; border-radius: 999px; background: var(--gold); }
+
+    @media (max-width: 480px) {
+      .hero-slider { height: 405px; }
+      .hero-brand-text .desc { display: none; }
+      .icon-btn .btn-label { display: none; }
+    }
+
+    /* DELIVERY & HOLIDAY STRIP */
+    .delivery-strip {
+      background: linear-gradient(90deg, rgba(220,38,38,.2), rgba(226,184,66,.18), rgba(16,185,129,.14));
+      border-bottom: 1px solid var(--border);
+      padding: 9px 4%;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: .82rem;
+    }
+    .holiday-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: .73rem; font-weight: 800;
+      background: linear-gradient(90deg, var(--xmas), var(--gold)); color: #09090b;
+    }
+    .delivery-pill { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-soft); font-weight: 600; }
+    .bundle-btn {
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      color: #09090b; border: none; border-radius: 999px;
+      padding: 6px 13px; font-weight: 800; font-size: .78rem; cursor: pointer;
+    }
+
+    /* CATEGORIES */
+    .cat-strip {
+      padding: 14px 3.5%;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;
+      background: linear-gradient(180deg, rgba(20,20,28,.92), rgba(13,13,18,.92));
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    @media (min-width: 780px) { .cat-strip { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+    .cat-card {
+      background: var(--surface); border: 1px solid rgba(255,255,255,.1); border-radius: 15px;
+      padding: 7px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      color: var(--text); font-size: .78rem; transition: .22s ease;
+    }
+    .cat-card img { width: 100%; height: 58px; object-fit: cover; border-radius: 10px; }
+    .cat-card.active, .cat-card:hover {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(226,184,66,.16), var(--surface-2));
+      box-shadow: 0 0 22px rgba(226,184,66,.22); color: var(--gold-soft);
+    }
+
+    /* TOOLBAR */
+    .toolbar { padding: 13px 4%; border-bottom: 1px solid rgba(255,255,255,.07); display: flex; flex-direction: column; gap: 10px; }
+    .search-sort { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; justify-content: space-between; }
+    .search-sort input, .search-sort select {
+      background: var(--surface); color: var(--text); border: 1px solid rgba(226,184,66,.24);
+      padding: 10px 13px; border-radius: 12px; font-size: .88rem;
+    }
+    .search-sort input { flex: 1; min-width: 210px; }
+    .quick-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+    .chip-btn {
+      background: var(--surface-2); color: var(--gold-soft); border: 1px solid rgba(226,184,66,.25);
+      border-radius: 999px; padding: 5px 11px; font-size: .75rem; cursor: pointer; font-weight: 600;
+    }
+    .chip-btn.active { background: var(--gold); color: #09090b; }
+
+    /* GRID */
+    .container { padding: 20px 4% 96px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (min-width: 820px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+    @media (min-width: 1180px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } }
+
+    .card {
+      background: linear-gradient(180deg, #161620, #101016);
+      border: 1px solid rgba(255,255,255,.1); border-radius: 17px;
+      overflow: hidden; display: flex; flex-direction: column; transition: .24s ease; cursor: pointer;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 14px 30px rgba(0,0,0,.45); }
+    .card-img-wrap { position: relative; }
+    .card-img-wrap img { width: 100%; height: 198px; object-fit: cover; background: var(--surface-2); display: block; }
+    .deliv-badge {
+      position: absolute; left: 8px; bottom: 8px;
+      background: rgba(9,9,13,.88); color: var(--gold-soft); border: 1px solid var(--border);
+      font-size: .68rem; padding: 3px 8px; border-radius: 999px;
+    }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .tag { font-size: .68rem; letter-spacing: 1.1px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+    .title { font-size: 1.08rem; font-weight: 600; line-height: 1.2; }
+    .price-stack { display: flex; flex-direction: column; gap: 2px; margin-top: auto; }
+    .price-old { color: var(--muted); text-decoration: line-through; font-size: .8rem; }
+    .price-promo { color: var(--gold-soft); font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .bargain-chip {
+      display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+      font-size: .68rem; padding: 3px 8px; border-radius: 999px;
+      background: rgba(16,185,129,.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,.35);
+    }
+    .card-actions { display: flex; gap: 6px; margin-top: 6px; }
+
+    .btn {
+      border: none; border-radius: 11px; padding: 9px 11px; cursor: pointer;
+      font-weight: 700; font-size: .82rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-soft), var(--gold)); color: #09090b; flex: 1; }
+    .btn-wa { background: var(--wa); color: #05200e; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.2); }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-accent { background: linear-gradient(135deg, #fb7185, var(--accent)); color: #fff; }
+
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 48px 18px;
+      border: 1px dashed var(--border); border-radius: 16px; color: var(--muted);
+    }
+
+    /* MODALS */
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: radial-gradient(circle at 50% 25%, rgba(226,184,66,.12), rgba(3,3,6,.92) 70%);
+      backdrop-filter: blur(12px);
+      align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal.open { display: flex; }
+    .modal.open .modal-box { animation: popIn .25s cubic-bezier(.16,1,.3,1); }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(16px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-box {
+      width: 100%; max-width: 720px; max-height: 91vh; overflow-y: auto;
+      background: linear-gradient(180deg, #1b1b26 0%, #101017 100%);
+      border: 1px solid rgba(255,240,184,.36);
+      box-shadow: 0 28px 70px rgba(0,0,0,.85), 0 0 0 1px rgba(226,184,66,.12) inset;
+      border-radius: 22px; padding: 22px; position: relative;
+    }
+    .close-x {
+      position: absolute; right: 14px; top: 12px;
+      width: 34px; height: 34px; border-radius: 999px;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(226,184,66,.35);
+      color: var(--gold-soft); font-size: 1.35rem; cursor: pointer; line-height: 1;
+    }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: .82rem; color: var(--gold-soft); margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      background: #09090d; color: var(--text); border: 1px solid rgba(226,184,66,.26);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tabs { display: flex; gap: 8px; margin: 12px 0 16px; flex-wrap: wrap; }
+    .tab { flex: 1; min-width: 100px; padding: 9px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
+    .tab.active { background: var(--gold); color: #09090b; font-weight: 800; }
+    .row-item {
+      background: rgba(9,9,13,.88); border: 1px solid rgba(226,184,66,.18);
+      border-radius: 13px; padding: 11px; margin-bottom: 9px;
+      display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .status-pill { padding: 3px 9px; border-radius: 999px; font-size: .74rem; background: var(--surface-2); color: var(--gold-soft); }
+    .holiday-admin-box {
+      margin: 10px 0 14px; padding: 12px; border-radius: 13px;
+      background: linear-gradient(135deg, rgba(220,38,38,.18), rgba(226,184,66,.14));
+      border: 1px solid rgba(255,240,184,.32);
+    }
+    .auth-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+    .auth-switch button {
+      flex: 1; padding: 9px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); cursor: pointer; font-weight: 700;
+    }
+    .auth-switch button.active { background: linear-gradient(135deg, var(--gold-soft), var(--gold)); color: #09090b; }
+
+    /* ABOUT MODAL */
+    .about-hero { display: flex; align-items: center; gap: 14px; margin: 12px 0 14px; padding: 14px; border-radius: 16px; background: rgba(9,9,13,.85); border: 1px solid var(--border); }
+    .about-hero img { width: 68px; height: 68px; border-radius: 16px; object-fit: cover; border: 1px solid var(--gold); }
+    .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .about-card { padding: 12px; border-radius: 14px; background: rgba(9,9,13,.88); border: 1px solid rgba(226,184,66,.2); }
+    .about-card h4 { font-size: 1.2rem; color: var(--gold-soft); margin-bottom: 5px; }
+    .about-card p, .about-card li { font-size: .84rem; color: #e4e4e7; line-height: 1.45; }
+    .about-card ul { padding-left: 16px; }
+
+    /* PRODUCT DETAIL */
+    .detail-hero { width: 100%; max-height: 330px; object-fit: cover; border-radius: 16px; border: 1px solid var(--border); }
+    .deal-banner {
+      margin: 12px 0; padding: 12px 14px; border-radius: 13px;
+      background: linear-gradient(90deg, #9f1239, #e11d48, #d97706); color: #fff;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .similar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .similar-card { background: #09090d; border: 1px solid rgba(226,184,66,.22); border-radius: 11px; padding: 6px; cursor: pointer; font-size: .76rem; }
+    .similar-card img { width: 100%; height: 74px; object-fit: cover; border-radius: 8px; }
+    .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+    .pay-opt {
+      background: #09090d; border: 1px solid var(--border); color: var(--text);
+      border-radius: 13px; padding: 12px; cursor: pointer; font-weight: 600; text-align: left;
+    }
+    .pay-opt:hover { border-color: var(--gold-soft); color: var(--gold-soft); }
+
+    /* DIGITAL BOTTOM BAR */
+    .digital-nav-bar {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 1500;
+      width: min(440px, calc(100vw - 28px));
+      background: rgba(16,16,23,.95); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 10px; display: flex; justify-content: space-around; align-items: center;
+      box-shadow: 0 16px 40px rgba(0,0,0,.78);
+    }
+    .dnav-btn {
+      background: transparent; border: none; color: #e4e4e7; font-size: .72rem;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+      padding: 5px 10px; border-radius: 999px;
+    }
+    .dnav-btn.active, .dnav-btn:hover { background: rgba(226,184,66,.2); color: var(--gold-soft); }
+
+    /* FLOATING AI BOT */
+    .bot-fab {
+      position: fixed; right: 14px; bottom: 86px; z-index: 1600;
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      color: #09090b; border: none; border-radius: 999px;
+      padding: 10px 14px; font-weight: 800; font-size: .79rem; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(226,184,66,.45);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .bot-panel {
+      display: none; position: fixed; right: 14px; bottom: 136px; z-index: 1650;
+      width: min(360px, calc(100vw - 28px)); max-height: 62vh;
+      background: linear-gradient(180deg, #181822, #101016); border: 1px solid var(--gold); border-radius: 20px;
+      box-shadow: 0 20px 52px rgba(0,0,0,.84); overflow: hidden; flex-direction: column;
+    }
+    .bot-panel.open { display: flex; animation: popIn .2s ease; }
+    .bot-hdr { padding: 12px 14px; background: #1a1508; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .bot-msgs { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .msg { padding: 9px 12px; border-radius: 13px; font-size: .84rem; line-height: 1.4; max-width: 88%; }
+    .msg.bot { background: var(--surface-2); border: 1px solid rgba(255,255,255,.09); align-self: flex-start; }
+    .msg.user { background: var(--gold); color: #09090b; font-weight: 700; align-self: flex-end; }
+    .bot-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border); background: #09090d; }
+    .bot-form input { flex: 1; padding: 9px 11px; border-radius: 11px; border: 1px solid rgba(226,184,66,.26); background: var(--surface); color: var(--text); }
+
+    footer { text-align: center; padding: 26px 4% 132px; border-top: 1px solid rgba(255,255,255,.08); color: var(--muted); font-size: .86rem; }
+  </style>
+</head>
+<body>
+
+  <!-- SPLASH (5s auto-fill, solid/opaque, NO text, NO skip button) -->
+  <div id="splash" aria-hidden="true">
+    <div class="splash-ring">
+      <img id="splashLogo" src="./logi.PNG" alt="D Outfits V6.0" />
+      <div id="splashFallback" class="splash-fallback">
+        <div class="brand serif">D OUTFITS</div>
+        <div class="sub serif">V6.0</div>
+      </div>
+    </div>
+    <div class="load-bar"><div class="load-fill"></div></div>
+  </div>
+
+  <!-- HERO SLIDER WITH INTEGRATED HEADER -->
+  <section class="hero-slider">
+    <div class="hero-top-bar">
+      <div class="hero-brand">
+        <img id="headerLogo" src="./logi.PNG" alt="D Outfits V6.0 Logo" />
+        <div class="hero-brand-text">
+          <div class="name serif">D Outfits <span style="font-size:.78rem; color:var(--gold);">V6.0</span></div>
+          <div class="desc">Mavazi • Vitenge • Delivery mikoa yote</div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button class="icon-btn" onclick="openOrdersModal()" title="Orders">
+          <i class="fa-solid fa-box-open"></i>
+          <span class="btn-label" data-i18n="orders">Orders</span>
+          <span class="badge" id="orderCount">0</span>
+        </button>
+        <button class="icon-btn" onclick="openNotifications()" aria-label="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="badge" id="notifCount">3</span>
+        </button>
+        <button class="icon-btn" onclick="toggleLang()" id="langBtn">SW</button>
+        <div class="menu-wrap">
+          <button class="icon-btn" id="menuBtn" onclick="toggleMenu(event)" aria-label="Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="menu-dropdown" id="menuDropdown">
+            <button class="menu-item" onclick="closeMenu(); openAboutModal();"><i class="fa-solid fa-circle-info"></i> About (V6.0)</button>
+            <button class="menu-item" onclick="closeMenu(); openProfile();"><i class="fa-solid fa-user"></i> <span data-i18n="profile">Profile</span></button>
+            <button class="menu-item" onclick="closeMenu(); openBundleModal();"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="bundles">Bundle / Wholesale</span></button>
+            <a class="menu-item" href="https://wa.me/255757852262?text=Habari%20Dorrie%2C%20nahitaji%20msaada%20wa%20D%20Outfits%20V6.0" target="_blank" style="color:var(--wa);">
+              <i class="fa-brands fa-whatsapp"></i> <span data-i18n="contactDorrie">Wasiliana na Dorrie</span>
+            </a>
+            <button class="menu-item" onclick="closeMenu(); openAdmin();"><i class="fa-solid fa-user-shield"></i> Admin Panel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slides" id="slides">
+      <div class="slide" data-holiday-slide="true">
+        <img src="https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1400&q=80" alt="X-Mass & New Year Fashion">
+        <div class="slide-overlay">
+          <span class="campus-tag">X-MASS &amp; NEW YEAR OFFER</span>
+          <h2>Punguzo la Krismasi &amp; Mwaka Mpya — Hadi Jan 2!</h2>
+          <p>Mavazi ya sikukuu, gauni, mashati na bargaining ya kistaarabu kwa bidhaa zilizochaguliwa.</p>
+        </div>
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=1400&q=80" alt="Vitenge na Mavazi ya Kiafrika">
+        <div class="slide-overlay">
+          <span class="campus-tag">VITENGE &amp; COUTURE</span>
+          <h2>Vitenge vya kisasa, kaftani na mishono ya heshima</h2>
+          <p>Rangi angavu na vitambaa vilivyokaa vizuri kwa sherehe, ibada na mtoko wa kila siku.</p>
+        </div>
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=80" alt="Wanamitindo">
+        <div class="slide-overlay">
+          <span class="campus-tag">RUNWAY &amp; STREETWEAR</span>
+          <h2>Wanamitindo wanatumia D Outfits V6.0</h2>
+          <p>Seti za nguo, blazers, coats na muonekano wa kifahari unaoleta heshima.</p>
+        </div>
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1400&q=80" alt="Wasanii na Waigizaji">
+        <div class="slide-overlay">
+          <span class="campus-tag">STAGE &amp; RED CARPET</span>
+          <h2>Wasanii na waigizaji wanamjua D Outfits</h2>
+          <p>Mavazi ya jukwaani, photoshoot, video shoots na matukio makubwa.</p>
+        </div>
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1400&q=80" alt="Wanachuo waliova fresh">
+        <div class="slide-overlay">
+          <span class="campus-tag">STUDENT DISCOUNT</span>
+          <h2>Discount maalum kwa wanachuo waliova fresh</h2>
+          <p>Pata punguzo la wanachuo kwenye nguo, hoodies, sneakers na outfits za chuo bila kuhitaji code.</p>
+        </div>
+      </div>
+      <div class="slide">
+        <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1400&q=80" alt="Boutique & Wholesale">
+        <div class="slide-overlay">
+          <span class="campus-tag">BOUTIQUE &amp; WHOLESALE</span>
+          <h2>Vifurushi vya jumla &amp; delivery mikoa yote</h2>
+          <p>Chukua bundles za nguo na vitenge kwa faida kubwa — Arusha, Dar, Mwanza na kote.</p>
+        </div>
+      </div>
+    </div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <!-- DELIVERY & HOLIDAY STRIP -->
+  <div class="delivery-strip">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span id="holidayStripBadge" class="holiday-pill"><i class="fa-solid fa-snowflake"></i> X-Mass &amp; New Year Promo</span>
+      <span class="delivery-pill"><i class="fa-solid fa-truck-fast"></i> <span data-i18n="deliveryInfo">Delivery available: Arusha, Dar, Mwanza &amp; Mikoa yote • Est. 1–3 days</span></span>
+    </div>
+    <button class="bundle-btn" onclick="openBundleModal()">
+      <i class="fa-solid fa-layer-group"></i> <span data-i18n="wholesaleBtn">Bundle / Wholesale</span>
+    </button>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="cat-strip" id="catBar">
+    <button class="cat-card active" data-cat="Zote"><img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=500&q=75" alt="Zote"><span>Zote</span></button>
+    <button class="cat-card" data-cat="Nguo"><img src="https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=500&q=75" alt="Nguo"><span>Nguo</span></button>
+    <button class="cat-card" data-cat="Viatu"><img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=500&q=75" alt="Viatu"><span>Viatu</span></button>
+    <button class="cat-card" data-cat="Perfume"><img src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=500&q=75" alt="Perfume"><span>Perfume</span></button>
+    <button class="cat-card" data-cat="Bags"><img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=500&q=75" alt="Bags"><span>Bags</span></button>
+    <button class="cat-card" data-cat="Accessories"><img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=500&q=75" alt="Accessories"><span>Accessories</span></button>
+    <button class="cat-card" data-cat="Gifts"><img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=500&q=75" alt="Gifts"><span>Gifts</span></button>
+    <button class="cat-card" data-cat="Bundles"><img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=500&q=75" alt="Bundles"><span>Bundles</span></button>
+  </div>
+
+  <!-- SEARCH, SORT & QUICK CHIPS -->
+  <div class="toolbar">
+    <div class="search-sort">
+      <input id="searchInput" type="search" placeholder="Tafuta bidhaa (mfano: Kitenge, Dress, Sandals, Perfume)..." />
+      <select id="sortSelect">
+        <option value="new">Mpya kwanza</option>
+        <option value="low">Bei: Chini - Juu</option>
+        <option value="high">Bei: Juu - Chini</option>
+      </select>
+    </div>
+    <div class="quick-chips" id="quickChips">
+      <button type="button" class="chip-btn active" data-filter="all">Zote</button>
+      <button type="button" class="chip-btn" data-filter="promo">X-Mass Promo</button>
+      <button type="button" class="chip-btn" data-filter="bargain">Bargainable</button>
+    </div>
+  </div>
+
+  <!-- PRODUCTS GRID -->
+  <main class="container">
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <footer>
+    <strong style="color:var(--gold-soft);">D Outfits V6.0</strong> • Made by Joshua Maddy • CEO &amp; Supervisor: Dorrie (+255 757 852 262)
+  </footer>
+
+  <!-- DIGITAL BOTTOM BAR -->
+  <nav class="digital-nav-bar" aria-label="Digital Quick Bar">
+    <button class="dnav-btn active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-house"></i><span>Home</span></button>
+    <button class="dnav-btn" onclick="openBundleModal()"><i class="fa-solid fa-tags"></i><span>Offers</span></button>
+    <button class="dnav-btn" onclick="openOrdersModal()"><i class="fa-solid fa-box-open"></i><span>Orders</span></button>
+    <button class="dnav-btn" onclick="openAboutModal()"><i class="fa-solid fa-circle-info"></i><span>About</span></button>
+  </nav>
+
+  <!-- FLOATING AI BOT -->
+  <button class="bot-fab" onclick="toggleBot()"><i class="fa-solid fa-robot"></i> Ask Maddy bot</button>
+  <div class="bot-panel" id="botPanel">
+    <div class="bot-hdr">
+      <div>
+        <strong style="color:var(--gold-soft);">Ask Maddy bot</strong><br>
+        <small style="color:var(--muted);">D Outfits V6.0 Assistant</small>
+      </div>
+      <button class="close-x" style="position:static;" onclick="toggleBot()">&times;</button>
+    </div>
+    <div class="bot-msgs" id="botMsgs">
+      <div class="msg bot">Habari! Mimi ni <strong>Ask Maddy bot</strong> (V6.0). Uliza kuhusu mavazi, vitenge, X-Mass promo, bargaining, discount ya wanachuo au Dorrie.</div>
+    </div>
+    <form class="bot-form" id="botForm">
+      <input id="botInput" placeholder="Andika swali..." required />
+      <button class="btn btn-gold" type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
+  </div>
+
+  <!-- ABOUT MODAL (V6.0) -->
+  <div class="modal" id="aboutModal">
+    <div class="modal-box">
+      <button class="close-x" onclick="closeModal('aboutModal')">&times;</button>
+      <h3 class="serif" style="font-size:1.9rem; color:var(--gold);">About D Outfits V6.0</h3>
+      <div class="about-hero">
+        <img id="aboutLogo" src="./logi.PNG" alt="D Outfits Logo" />
+        <div>
+          <strong style="font-size:1.12rem; color:var(--gold-soft);">D Outfits V6.0</strong><br>
+          <small style="color:var(--muted);">Style • Quality • Confidence • Nationwide Delivery</small>
+        </div>
+      </div>
+      <div class="about-grid">
+        <div class="about-card">
+          <h4>Leadership &amp; Dev</h4>
+          <ul>
+            <li><strong>CEO &amp; Supervisor:</strong> Dorrie (+255 757 852 262)</li>
+            <li><strong>Developer:</strong> Made by Joshua Maddy</li>
+            <li><strong>Version:</strong> D Outfits V6.0</li>
+          </ul>
+        </div>
+        <div class="about-card">
+          <h4>Registered Admins</h4>
+          <ul id="aboutAdminsList">
+            <li>Dorrie (Lead Admin / Supervisor)</li>
+          </ul>
+        </div>
+        <div class="about-card">
+          <h4>Shopping &amp; Delivery</h4>
+          <p>Tunatuma Arusha, Dar es Salaam, Mwanza na mikoa yote (siku 1–3). Bidhaa zenye floor price zinakubali bargaining ya kistaarabu.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div class="modal" id="detailModal">
+    <div class="modal-box">
+      <button class="close-x" onclick="closeModal('detailModal')">&times;</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- DIRECT BUY PAYMENT MODAL -->
+  <div class="modal" id="payModal">
+    <div class="modal-box" style="max-width:480px;">
+      <button class="close-x" onclick="closeModal('payModal')">&times;</button>
+      <h3 class="serif" style="font-size:1.75rem; color:var(--gold);">Buy Now Directly</h3>
+      <p id="paySummary" style="color:var(--muted); margin:6px 0 10px;"></p>
+      <div class="pay-grid">
+        <button class="pay-opt" onclick="triggerMaintenance('Banking Method')"><i class="fa-solid fa-building-columns"></i><br>Banking Method</button>
+        <button class="pay-opt" onclick="triggerMaintenance('Vodacom Lipa Namba')"><i class="fa-solid fa-mobile-screen-button"></i><br>Vodacom Lipa Namba</button>
+        <button class="pay-opt" onclick="triggerMaintenance('Tigo / Yas Lipa Namba')"><i class="fa-solid fa-sim-card"></i><br>Tigo / Yas Lipa Namba</button>
+        <button class="pay-opt" onclick="triggerMaintenance('Airtel Money / Other')"><i class="fa-solid fa-wallet"></i><br>Airtel / Nyingine</button>
+      </div>
+      <div id="maintBox" style="display:none; background:rgba(244,63,94,.14); border:1px solid var(--accent); border-radius:12px; padding:12px; margin-bottom:10px;">
+        <strong style="color:#fda4af;">In Maintenance</strong>
+        <p id="maintText" style="font-size:.86rem; margin-top:4px;"></p>
+      </div>
+      <a class="btn btn-wa" style="width:100%;" id="payWaLink" href="https://wa.me/255757852262" target="_blank">
+        <i class="fa-brands fa-whatsapp"></i> Buy via WhatsApp (Dorrie)
+      </a>
+    </div>
+  </div>
+
+  <!-- ORDERS MODAL -->
+  <div class="modal" id="ordersModal">
+    <div class="modal-box">
+      <button class="close-x" onclick="closeModal('ordersModal')">&times;</button>
+      <h3 class="serif" style="font-size:1.85rem; color:var(--gold);">Orders Yako</h3>
+      <div id="ordersList" style="margin:12px 0;"></div>
+      <form id="checkoutForm">
+        <div class="field"><label>Jina Lako</label><input id="cName" required /></div>
+        <div class="row-2">
+          <div class="field"><label>Simu / WhatsApp</label><input id="cPhone" required /></div>
+          <div class="field"><label>Eneo la Delivery</label><input id="cLoc" required /></div>
+        </div>
+        <div class="field"><label>Maelezo (Size / Rangi / Mwanachuo)</label><textarea id="cNote" rows="2"></textarea></div>
+        <button class="btn btn-wa" style="width:100%;" type="submit"><i class="fa-brands fa-whatsapp"></i> Hifadhi Order &amp; Tuma kwa Dorrie</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROFILE MODAL -->
+  <div class="modal" id="profileModal">
+    <div class="modal-box">
+      <button class="close-x" onclick="closeModal('profileModal')">&times;</button>
+      <h3 class="serif" style="font-size:1.85rem; color:var(--gold);">Account</h3>
+      <div class="auth-switch" style="margin-top:10px;">
+        <button type="button" id="modeRegister" class="active" onclick="setAuthMode('register')">Create Account</button>
+        <button type="button" id="modeLogin" onclick="setAuthMode('login')">Login</button>
+      </div>
+      <form id="profileForm">
+        <div class="field"><label>Majina Mawili (Full Name)</label><input id="profName" required placeholder="Mfano: Amina Salum" /></div>
+        <div class="row-2">
+          <div class="field"><label>Namba ya Simu</label><input id="profPhone" required placeholder="+255..." /></div>
+          <div class="field"><label>Neno Siri (Password)</label><input id="profPass" type="password" required /></div>
+        </div>
+        <div id="addressFields">
+          <div class="row-2">
+            <div class="field"><label>Nchi</label><input id="profCountry" required value="Tanzania" /></div>
+            <div class="field"><label>Mkoa</label><input id="profRegion" required placeholder="Mfano: Arusha" /></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Wilaya</label><input id="profDistrict" required placeholder="Mfano: Arusha mjini" /></div>
+            <div class="field"><label>Kata / Eneo Husika</label><input id="profWard" required placeholder="Mfano: Njiro" /></div>
+          </div>
+        </div>
+        <button class="btn btn-gold" style="width:100%;" type="submit" id="authSubmitBtn">Unda Akaunti &amp; Ingia</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BUNDLE / WHOLESALE MODAL -->
+  <div class="modal" id="bundleModal">
+    <div class="modal-box" style="max-width:520px;">
+      <button class="close-x" onclick="closeModal('bundleModal')">&times;</button>
+      <h3 class="serif" style="font-size:1.85rem; color:var(--gold);">Bundle / Wholesale Packages</h3>
+      <div class="row-item" style="margin-top:10px;">
+        <div><strong>Starter Bundle (6 pcs)</strong><br><small style="color:var(--muted);">15% off + Priority Delivery</small></div>
+        <a class="btn btn-wa" href="https://wa.me/255757852262?text=Habari%20Dorrie%2C%20nahitaji%20Starter%20Bundle%20(6%20pcs)" target="_blank">Agiza</a>
+      </div>
+      <div class="row-item">
+        <div><strong>Boutique Pack (15 pcs)</strong><br><small style="color:var(--muted);">25% off + Custom Mix</small></div>
+        <a class="btn btn-wa" href="https://wa.me/255757852262?text=Habari%20Dorrie%2C%20nahitaji%20Boutique%20Pack%20(15%20pcs)" target="_blank">Agiza</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS MODAL -->
+  <div class="modal" id="notifModal">
+    <div class="modal-box" style="max-width:480px;">
+      <button class="close-x" onclick="closeModal('notifModal')">&times;</button>
+      <h3 class="serif" style="font-size:1.75rem; color:var(--gold);">Notifications</h3>
+      <div class="row-item" style="margin-top:10px;"><div><strong>X-Mass &amp; New Year Promo</strong><br><small style="color:var(--muted);">Punguzo linaendelea hadi Jan 2, 2027.</small></div></div>
+      <div class="row-item"><div><strong>Discount ya Wanachuo</strong><br><small style="color:var(--muted);">Wanachuo waliova fresh wanapata punguzo moja kwa moja.</small></div></div>
+      <div class="row-item"><div><strong>Delivery Updates</strong><br><small style="color:var(--muted);">Tunatuma mikoa yote Tanzania.</small></div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div class="modal" id="adminModal">
+    <div class="modal-box">
+      <button class="close-x" onclick="closeModal('adminModal')">&times;</button>
+      <h3 class="serif" style="font-size:1.85rem; color:var(--gold);">Admin Panel</h3>
+      <div id="adminLoginBox">
+        <form id="loginForm" style="margin-top:10px;">
+          <div class="field"><label>Email</label><input id="admEmail" type="email" required /></div>
+          <div class="field"><label>Password</label><input id="admPass" type="password" required /></div>
+          <button class="btn btn-gold" style="width:100%;" type="submit">Ingia</button>
+        </form>
+      </div>
+      <div id="adminDash" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <small id="admUserLabel" style="color:var(--muted);"></small>
+          <button class="btn btn-outline" onclick="logoutAdmin()">Toka</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="tabAdd">Ongeza / Hariri</button>
+          <button class="tab" data-tab="tabProducts">Bidhaa</button>
+          <button class="tab" data-tab="tabOrders">Oda (<span id="orderBadge">0</span>)</button>
+        </div>
+        <div id="tabAdd">
+          <form id="productForm">
+            <input type="hidden" id="editId" />
+            <input type="hidden" id="oldImagePath" />
+            <div class="field"><label>Jina la Bidhaa</label><input id="pName" required /></div>
+            <div class="row-2">
+              <div class="field"><label>Bei (TZS)</label><input id="pPrice" type="number" min="0" required /></div>
+              <div class="field">
+                <label>Category</label>
+                <select id="pCat">
+                  <option>Nguo</option><option>Viatu</option><option>Perfume</option>
+                  <option>Bags</option><option>Accessories</option><option>Gifts</option><option>Bundles</option>
+                </select>
+              </div>
+            </div>
+            <div class="holiday-admin-box">
+              <div style="font-size:.82rem; font-weight:700; color:var(--gold-soft); margin-bottom:8px;">
+                <i class="fa-solid fa-gifts"></i> X-Mass &amp; New Year Discount + Bargaining
+              </div>
+              <div class="row-2">
+                <div class="field" style="margin-bottom:0;"><label>Discount (%)</label><input id="pDiscountPct" type="number" min="0" max="80" placeholder="Mfano: 15" /></div>
+                <div class="field" style="margin-bottom:0;"><label>Bargaining Floor (TZS)</label><input id="pFloorPrice" type="number" min="0" placeholder="Bei ya chini kabisa" /></div>
+              </div>
+            </div>
+            <div class="field"><label>Custom Description (Hiari)</label><textarea id="pDesc" rows="2"></textarea></div>
+            <div class="field"><label>Picha</label><input id="pFile" type="file" accept="image/*" /><small id="uploadStatus" style="color:var(--muted);"></small></div>
+            <button class="btn btn-gold" style="width:100%;" type="submit">Hifadhi Bidhaa</button>
+          </form>
+        </div>
+        <div id="tabProducts" style="display:none;"></div>
+        <div id="tabOrders" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://omduaxxuaimnwixeaoyn.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Qj-C0vrjIsq-dZGgTQIh2Q_RDVXmzz7";
+    const BUCKET_NAME = "product-images";
+    const DORRIE_PHONE = "255757852262";
+    const HOLIDAY_END = new Date(2027, 0, 2, 0, 0, 0);
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const ONLINE_FALLBACK_IMAGES = {
+      Nguo: "https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=75",
+      Viatu: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=900&q=75",
+      Perfume: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=75",
+      Bags: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=75",
+      Accessories: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=75",
+      Gifts: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=900&q=75",
+      Bundles: "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=75"
+    };
+
+    const isHolidayActive = () => new Date() < HOLIDAY_END;
+
+    const I18N = {
+      sw: {
+        orders: "Orders", profile: "Profile", bundles: "Bundle / Wholesale",
+        contactDorrie: "Wasiliana na Dorrie",
+        deliveryInfo: "Delivery available: Arusha, Dar, Mwanza & Mikoa yote • Est. 1–3 days",
+        wholesaleBtn: "Bundle / Wholesale"
+      },
+      en: {
+        orders: "Orders", profile: "Profile", bundles: "Bundle / Wholesale",
+        contactDorrie: "Contact Dorrie",
+        deliveryInfo: "Delivery available: Arusha, Dar, Mwanza & All Regions • Est. 1–3 days",
+        wholesaleBtn: "Bundle / Wholesale"
+      }
+    };
+
+    let lang = localStorage.getItem("dshine_lang") || "sw";
+    let products = [];
+    let ordersCart = JSON.parse(localStorage.getItem("dshine_orders") || "[]");
+    let activeCat = "Zote";
+    let activeChip = "all";
+    let slideIdx = 0;
+    let authMode = "register";
+
+    const slidesEl = document.getElementById("slides");
+    const dotsEl = document.getElementById("dots");
+
+    function buildDots() {
+      const count = slidesEl.children.length;
+      dotsEl.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement("button");
+        b.className = "dot" + (i === slideIdx ? " active" : "");
+        b.onclick = () => goSlide(i);
+        dotsEl.appendChild(b);
+      }
+    }
+    function goSlide(i) {
+      const count = slidesEl.children.length;
+      if (!count) return;
+      slideIdx = ((i % count) + count) % count;
+      slidesEl.style.transform = `translateX(-${slideIdx * 100}%)`;
+      [...dotsEl.children].forEach((d, idx) => d.classList.toggle("active", idx === slideIdx));
+    }
+
+    function applySeasonalUI() {
+      const active = isHolidayActive();
+      const targetLogo = active ? "./logi.PNG" : "./logo.PNG";
+
+      ["splashLogo", "headerLogo", "aboutLogo"].forEach((id) => {
+        const img = document.getElementById(id);
+        if (!img) return;
+        img.src = targetLogo;
+        img.onerror = function () {
+          if (!this.dataset.triedFallback) {
+            this.dataset.triedFallback = "1";
+            this.src = active ? "./logo.PNG" : "./logi.PNG";
+          } else {
+            this.style.display = "none";
+            if (id === "splashLogo") document.getElementById("splashFallback").style.display = "flex";
+          }
+        };
+      });
+
+      const badge = document.getElementById("holidayStripBadge");
+      if (badge) badge.style.display = active ? "inline-flex" : "none";
+
+      const holidaySlide = slidesEl.querySelector('[data-holiday-slide="true"]');
+      if (holidaySlide && !active) {
+        holidaySlide.remove();
+        slideIdx = 0;
+      }
+      buildDots();
+      goSlide(0);
+    }
+
+    function hideSplashNow() {
+      const s = document.getElementById("splash");
+      if (!s) return;
+      s.classList.add("hide");
+      setTimeout(() => { s.style.display = "none"; }, 600);
+    }
+
+    function applyLang() {
+      document.getElementById("langBtn").textContent = lang.toUpperCase();
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.dataset.i18n;
+        if (I18N[lang]?.[k]) el.textContent = I18N[lang][k];
+      });
+    }
+    function toggleLang() {
+      lang = lang === "sw" ? "en" : "sw";
+      localStorage.setItem("dshine_lang", lang);
+      applyLang();
+    }
+
+    applySeasonalUI();
+    applyLang();
+    window.addEventListener("load", () => setTimeout(hideSplashNow, 5000));
+    setTimeout(hideSplashNow, 6500);
+    setInterval(() => goSlide(slideIdx + 1), 4500);
+
+    function toggleMenu(e) { e.stopPropagation(); document.getElementById("menuDropdown").classList.toggle("open"); }
+    function closeMenu() { document.getElementById("menuDropdown").classList.remove("open"); }
+    document.addEventListener("click", (e) => { if (!e.target.closest(".menu-wrap")) closeMenu(); });
+
+    async function openAboutModal() {
+      document.getElementById("aboutModal").classList.add("open");
+      const admins = new Set(["Dorrie (CEO & Supervisor)"]);
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user?.email) admins.add(session.user.email);
+      } catch (_) {}
+      const cachedAdmins = JSON.parse(localStorage.getItem("dshine_registered_admins") || "[]");
+      cachedAdmins.forEach(a => admins.add(a));
+      document.getElementById("aboutAdminsList").innerHTML = [...admins].map(a => `<li>${a}</li>`).join("");
+    }
+
+    function getProductImg(p) {
+      return (p.image_url && p.image_url.startsWith("http"))
+        ? p.image_url
+        : (ONLINE_FALLBACK_IMAGES[p.category] || ONLINE_FALLBACK_IMAGES.Nguo);
+    }
+
+    function getPricing(p) {
+      const base = Number(p.price || 0);
+      const pct = isHolidayActive() ? Number(p.holiday_discount_pct || 0) : 0;
+      const finalPrice = pct > 0 ? Math.round(base * (1 - pct / 100)) : base;
+      const floorPrice = Number(p.floor_price || 0);
+      return { base, pct, finalPrice, floorPrice };
+    }
+
+    function generateDescription(p) {
+      if (p.description && p.description.trim()) return p.description.trim();
+      const map = {
+        Viatu: `${p.name} ni kiatu chenye muundo wa kisasa, soli imara na faraja ya mchana kutwa.`,
+        Nguo: `${p.name} imetengenezwa kwa kitambaa laini chenye hadhi ya D Outfits V6.0.`,
+        Perfume: `${p.name} ina harufu ya kudumu na ya kifahari inayofaa matukio maalum.`,
+        Bags: `${p.name} ni begi lenye nafasi nzuri na zipu imara kwa matumizi ya kila siku.`,
+        Bundles: `${p.name} ni kifurushi cha jumla/bundle chenye punguzo maalum.`
+      };
+      return map[p.category] || `${p.name} kutoka D Outfits V6.0 — ubora uliothibitishwa na delivery ya haraka.`;
+    }
+
+    async function loadProducts() {
+      const { data, error } = await sb.from("products").select("*").order("created_at", { ascending: false });
+      if (error) {
+        document.getElementById("productGrid").innerHTML = `<div class="empty">Imeshindwa kupakia bidhaa.</div>`;
+        return;
+      }
+      products = data || [];
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+      let list = products.filter(p => {
+        const catOk = activeCat === "Zote" || p.category === activeCat;
+        const qOk = p.name.toLowerCase().includes(q);
+        const pricing = getPricing(p);
+        const chipOk =
+          activeChip === "all" ||
+          (activeChip === "promo" && pricing.pct > 0) ||
+          (activeChip === "bargain" && pricing.floorPrice > 0);
+        return catOk && qOk && chipOk;
+      });
+      if (sort === "low") list.sort((a, b) => getPricing(a).finalPrice - getPricing(b).finalPrice);
+      if (sort === "high") list.sort((a, b) => getPricing(b).finalPrice - getPricing(a).finalPrice);
+
+      const grid = document.getElementById("productGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">Hakuna bidhaa kwenye kundi hili bado.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const { base, pct, finalPrice, floorPrice } = getPricing(p);
+        const imgUrl = getProductImg(p);
+        const fallback = ONLINE_FALLBACK_IMAGES[p.category] || ONLINE_FALLBACK_IMAGES.Nguo;
+        return `
+          <article class="card" onclick="openDetail('${p.id}')">
+            <div class="card-img-wrap">
+              <img src="${imgUrl}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" />
+              <span class="deliv-badge"><i class="fa-solid fa-truck"></i> Delivery</span>
+            </div>
+            <div class="card-body">
+              <div class="tag">${p.category}</div>
+              <div class="title serif">${p.name}</div>
+              <div class="price-stack">
+                ${pct > 0 ? `<span class="price-old">TZS ${base.toLocaleString()}</span>` : ""}
+                <span class="price-promo">TZS ${finalPrice.toLocaleString()} ${pct > 0 ? `<span class="holiday-pill">-${pct}%</span>` : ""}</span>
+                ${floorPrice > 0 ? `<span class="bargain-chip"><i class="fa-solid fa-handshake"></i> Bargain to TZS ${floorPrice.toLocaleString()}</span>` : ""}
+              </div>
+              <div class="card-actions" onclick="event.stopPropagation()">
+                <button class="btn btn-gold" onclick="addOrderItem('${p.id}')"><i class="fa-solid fa-plus"></i> Order</button>
+                <a class="btn btn-wa" href="https://wa.me/${DORRIE_PHONE}?text=${encodeURIComponent(`Habari Dorrie, naagiza ${p.name} (TZS ${finalPrice.toLocaleString()})`)}" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openDetail(id) {
+      const p = products.find(x => String(x.id) === String(id));
+      if (!p) return;
+      const { base, pct, finalPrice, floorPrice } = getPricing(p);
+      const imgUrl = getProductImg(p);
+      const fallback = ONLINE_FALLBACK_IMAGES[p.category] || ONLINE_FALLBACK_IMAGES.Nguo;
+      const similar = products.filter(x => String(x.id) !== String(p.id) && x.category === p.category).slice(0, 3);
+      const waMsg = encodeURIComponent(`Habari Dorrie! Nataka kununua *${p.name}* (TZS ${finalPrice.toLocaleString()}).`);
+
+      document.getElementById("detailContent").innerHTML = `
+        <img class="detail-hero" src="${imgUrl}" alt="${p.name}" onerror="this.onerror=null;this.src='${fallback}';" />
+        <div class="deal-banner">
+          <div><strong>${pct > 0 ? `X-Mass & New Year -${pct}%` : "D Outfits V6.0 Deals"}</strong> • Student Discount Available</div>
+          <strong>${pct > 0 ? `<del style="opacity:.75;font-size:.85rem;">TZS ${base.toLocaleString()}</del> ` : ""}TZS ${finalPrice.toLocaleString()}</strong>
+        </div>
+        <div class="tag">${p.category} • Delivery available (1–3 days)</div>
+        <h3 class="serif" style="font-size:1.95rem; color:var(--gold-soft); margin:4px 0;">${p.name}</h3>
+        <p style="color:#ececf2; font-size:.92rem; line-height:1.5;">${generateDescription(p)}</p>
+        <div class="holiday-admin-box">
+          <strong style="color:var(--gold-soft);"><i class="fa-solid fa-handshake"></i> Bargaining Status</strong>
+          <p style="font-size:.84rem; color:#ececf2; margin:4px 0 8px;">
+            ${floorPrice > 0
+              ? `Inakubali bargaining hadi <strong>TZS ${floorPrice.toLocaleString()}</strong>.`
+              : `Bei imefungwa rasmi: <strong>TZS ${finalPrice.toLocaleString()}</strong>.`}
+          </p>
+          ${floorPrice > 0 ? `
+            <div style="display:flex; gap:8px;">
+              <input id="offerInput" type="number" min="${floorPrice}" placeholder="Weka ofa yako (TZS)" style="flex:1; padding:8px 10px; border-radius:10px; background:#09090d; color:#fff; border:1px solid var(--border);" />
+              <button type="button" class="btn btn-gold" onclick="submitBargain('${p.id}', ${floorPrice})">Jaribu Ofa</button>
+            </div>
+            <small id="offerFeedback" style="display:block; margin-top:6px; color:var(--gold-soft);"></small>
+          ` : ""}
+        </div>
+        <div class="card-actions" style="margin-top:14px;">
+          <button class="btn btn-accent" onclick="openPayModal('${p.id}')"><i class="fa-solid fa-bolt"></i> Buy Now Directly</button>
+          <a class="btn btn-wa" href="https://wa.me/${DORRIE_PHONE}?text=${waMsg}" target="_blank"><i class="fa-brands fa-whatsapp"></i> Buy via WhatsApp</a>
+          <button class="btn btn-gold" onclick="addOrderItem('${p.id}'); closeModal('detailModal');"><i class="fa-solid fa-box-open"></i> Add to Order</button>
+        </div>
+        <h4 class="serif" style="font-size:1.35rem; color:var(--gold); margin-top:18px;">Similar Products</h4>
+        <div class="similar-grid">
+          ${similar.length ? similar.map(s => `
+            <div class="similar-card" onclick="openDetail('${s.id}')">
+              <img src="${getProductImg(s)}" alt="${s.name}" />
+              <div style="margin-top:4px; font-weight:600;">${s.name}</div>
+              <div style="color:var(--gold-soft);">TZS ${getPricing(s).finalPrice.toLocaleString()}</div>
+            </div>
+          `).join("") : `<div style="color:var(--muted); font-size:.82rem;">Hakuna bidhaa zinazofanana kwa sasa.</div>`}
+        </div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function submitBargain(id, floorPrice) {
+      const p = products.find(x => String(x.id) === String(id));
+      const val = Number(document.getElementById("offerInput").value || 0);
+      const fb = document.getElementById("offerFeedback");
+      if (!val) return (fb.textContent = "Ingiza ofa kwanza.");
+      if (val < floorPrice) return (fb.textContent = `Ofa imekataliwa — kiwango cha chini ni TZS ${floorPrice.toLocaleString()}.`);
+      const wa = `https://wa.me/${DORRIE_PHONE}?text=${encodeURIComponent(`Habari Dorrie, ofa yangu ni TZS ${val.toLocaleString()} kwa *${p.name}*`)}`;
+      fb.innerHTML = `Ofa imekubalika! <a href="${wa}" target="_blank" style="color:var(--wa);font-weight:700;">Tuma kwa Dorrie WhatsApp</a>`;
+    }
+
+    function openPayModal(id) {
+      const p = products.find(x => String(x.id) === String(id));
+      if (!p) return;
+      const { finalPrice } = getPricing(p);
+      document.getElementById("maintBox").style.display = "none";
+      document.getElementById("paySummary").textContent = `${p.name} — TZS ${finalPrice.toLocaleString()}`;
+      document.getElementById("payWaLink").href = `https://wa.me/${DORRIE_PHONE}?text=${encodeURIComponent(`Habari Dorrie, naagiza moja kwa moja: *${p.name}* (TZS ${finalPrice.toLocaleString()})`)}`;
+      document.getElementById("payModal").classList.add("open");
+    }
+    function triggerMaintenance(method) {
+      document.getElementById("maintText").textContent = `${method} ipo kwenye matengenezo (In Maintenance). Tumia "Buy via WhatsApp" (+255 757 852 262).`;
+      document.getElementById("maintBox").style.display = "block";
+    }
+
+    function saveOrders() {
+      localStorage.setItem("dshine_orders", JSON.stringify(ordersCart));
+      document.getElementById("orderCount").textContent = ordersCart.reduce((s, i) => s + i.qty, 0);
+    }
+    function addOrderItem(id) {
+      const p = products.find(x => String(x.id) === String(id));
+      if (!p) return;
+      const price = getPricing(p).finalPrice;
+      const found = ordersCart.find(i => i.id === p.id);
+      if (found) found.qty += 1;
+      else ordersCart.push({ id: p.id, name: p.name, price, qty: 1 });
+      saveOrders();
+      openOrdersModal();
+    }
+    function openOrdersModal() {
+      const box = document.getElementById("ordersList");
+      if (!ordersCart.length) {
+        box.innerHTML = `<p style="color:var(--muted);">Huna oda zilizowekwa bado.</p>`;
+      } else {
+        const total = ordersCart.reduce((s, i) => s + i.price * i.qty, 0);
+        box.innerHTML = ordersCart.map((i, idx) => `
+          <div class="row-item">
+            <div><strong>${i.name}</strong><br><small style="color:var(--gold-soft);">TZS ${Number(i.price).toLocaleString()} × ${i.qty}</small></div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline" onclick="chgOrderQty(${idx},-1)">-</button>
+              <button class="btn btn-outline" onclick="chgOrderQty(${idx},1)">+</button>
+            </div>
+          </div>
+        `).join("") + `<div style="font-weight:700; color:var(--gold-soft); margin:8px 0;">Jumla: TZS ${total.toLocaleString()}</div>`;
+      }
+      const prof = JSON.parse(localStorage.getItem("dshine_profile") || "null");
+      if (prof) {
+        document.getElementById("cName").value = prof.fullName || "";
+        document.getElementById("cPhone").value = prof.phone || "";
+        document.getElementById("cLoc").value = `${prof.country || ""}, ${prof.region || ""}, ${prof.district || ""}, ${prof.ward || ""}`.replace(/^,\s*|,\s*$/g, "");
+      }
+      document.getElementById("ordersModal").classList.add("open");
+    }
+    function chgOrderQty(idx, d) {
+      ordersCart[idx].qty += d;
+      if (ordersCart[idx].qty <= 0) ordersCart.splice(idx, 1);
+      saveOrders(); openOrdersModal();
+    }
+
+    document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!ordersCart.length) return alert("Weka bidhaa kwenye Orders kwanza.");
+      const total = ordersCart.reduce((s, i) => s + i.price * i.qty, 0);
+      const payload = {
+        customer_name: document.getElementById("cName").value.trim(),
+        customer_phone: document.getElementById("cPhone").value.trim(),
+        delivery_location: document.getElementById("cLoc").value.trim(),
+        note: document.getElementById("cNote").value.trim(),
+        items: ordersCart, total_amount: total, status: "Pending"
+      };
+      const { error } = await sb.from("orders").insert(payload);
+      if (error) return alert("Imeshindwa kuhifadhi oda: " + error.message);
+      const lines = ordersCart.map(i => `- ${i.name} (x${i.qty})`).join("\n");
+      const msg = `Habari Dorrie (D Outfits V6.0)! Order mpya:\n${lines}\n*Jumla:* TZS ${total.toLocaleString()}\n*Mteja:* ${payload.customer_name}\n*Simu:* ${payload.customer_phone}\n*Address:* ${payload.delivery_location}`;
+      ordersCart = []; saveOrders(); closeModal("ordersModal"); e.target.reset();
+      window.open(`https://wa.me/${DORRIE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("modeRegister").classList.toggle("active", mode === "register");
+      document.getElementById("modeLogin").classList.toggle("active", mode === "login");
+      document.getElementById("addressFields").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "register" ? "Unda Akaunti & Ingia" : "Ingia";
+    }
+    function openProfile() {
+      const p = JSON.parse(localStorage.getItem("dshine_profile") || "null");
+      if (p) {
+        document.getElementById("profName").value = p.fullName || "";
+        document.getElementById("profPhone").value = p.phone || "";
+        document.getElementById("profCountry").value = p.country || "Tanzania";
+        document.getElementById("profRegion").value = p.region || "";
+        document.getElementById("profDistrict").value = p.district || "";
+        document.getElementById("profWard").value = p.ward || "";
+      }
+      document.getElementById("profileModal").classList.add("open");
+    }
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("profName").value.trim();
+      const phone = document.getElementById("profPhone").value.trim();
+      const password = document.getElementById("profPass").value;
+      const users = JSON.parse(localStorage.getItem("dshine_users_db") || "[]");
+
+      if (authMode === "register") {
+        const account = {
+          fullName, phone, password,
+          country: document.getElementById("profCountry").value.trim(),
+          region: document.getElementById("profRegion").value.trim(),
+          district: document.getElementById("profDistrict").value.trim(),
+          ward: document.getElementById("profWard").value.trim()
+        };
+        const idx = users.findIndex(u => u.phone === phone);
+        if (idx >= 0) users[idx] = account; else users.push(account);
+        localStorage.setItem("dshine_users_db", JSON.stringify(users));
+        localStorage.setItem("dshine_profile", JSON.stringify(account));
+        alert("Akaunti imeundwa! Unaweza ku-login baadaye.");
+        closeModal("profileModal");
+      } else {
+        const found = users.find(u => u.phone === phone && u.password === password);
+        if (!found) return alert("Namba ya simu au neno siri si sahihi.");
+        localStorage.setItem("dshine_profile", JSON.stringify(found));
+        alert(`Karibu tena, ${found.fullName}!`);
+        closeModal("profileModal");
+      }
+    });
+
+    function openBundleModal() { document.getElementById("bundleModal").classList.add("open"); }
+    function openNotifications() { document.getElementById("notifModal").classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function toggleBot() { document.getElementById("botPanel").classList.toggle("open"); }
+    function botReply(text) {
+      const q = text.toLowerCase();
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (/^(hi|hello|hey|habari|mambo|niaje|salamu)/.test(q)) return `Habari! Muda ni ${now}. Karibu D Outfits V6.0.`;
+      if (q.includes("muda") || q.includes("time") || q.includes("saa")) return `Muda wa sasa ni ${now}.`;
+      if (q.includes("xmas") || q.includes("krismasi") || q.includes("promo") || q.includes("bargain")) return isHolidayActive() ? "Promo ya X-Mass & New Year inaendelea hadi Jan 2, 2027 na bargaining ipo kwa bidhaa zenye floor price." : "Promo ya sikukuu imemalizika; bei za kawaida zinatumika.";
+      if (q.includes("delivery") || q.includes("mikoa")) return "Tunafanya delivery Arusha, Dar, Mwanza na mikoa yote (siku 1–3).";
+      if (q.includes("chuo") || q.includes("wanachuo") || q.includes("student")) return "Wanachuo waliova fresh wanapata discount maalum kwenye D Outfits V6.0 bila kuhitaji code.";
+      if (q.includes("dorrie") || q.includes("namba") || q.includes("whatsapp") || q.includes("about") || q.includes("maddy")) return "D Outfits V6.0 — Made by Joshua Maddy. CEO & Supervisor: Dorrie (+255 757 852 262).";
+      return "I can't help you for now. Tafadhali wasiliana na Dorrie kwa namba +255 757 852 262 (https://wa.me/255757852262).";
+    }
+    document.getElementById("botForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("botInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      const box = document.getElementById("botMsgs");
+      box.innerHTML += `<div class="msg user">${val}</div><div class="msg bot">${botReply(val)}</div>`;
+      inp.value = "";
+      box.scrollTop = box.scrollHeight;
+    });
+
+    async function openAdmin() {
+      document.getElementById("adminModal").classList.add("open");
+      const { data: { session } } = await sb.auth.getSession();
+      toggleAdminView(session);
+    }
+    function toggleAdminView(session) {
+      const logged = Boolean(session?.user);
+      document.getElementById("adminLoginBox").style.display = logged ? "none" : "block";
+      document.getElementById("adminDash").style.display = logged ? "block" : "none";
+      if (logged) {
+        document.getElementById("admUserLabel").textContent = session.user.email;
+        const cachedAdmins = JSON.parse(localStorage.getItem("dshine_registered_admins") || "[]");
+        if (!cachedAdmins.includes(session.user.email)) {
+          cachedAdmins.push(session.user.email);
+          localStorage.setItem("dshine_registered_admins", JSON.stringify(cachedAdmins));
+        }
+        renderAdminProducts();
+        renderAdminOrders();
+      }
+    }
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("admEmail").value.trim(),
+        password: document.getElementById("admPass").value
+      });
+      if (error) return alert("Login imefeli: " + error.message);
+      toggleAdminView(data.session);
+    });
+    async function logoutAdmin() { await sb.auth.signOut(); toggleAdminView(null); }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["tabAdd", "tabProducts", "tabOrders"].forEach(id => {
+          document.getElementById(id).style.display = id === btn.dataset.tab ? "block" : "none";
+        });
+      };
+    });
+
+    function compressImage(file, maxWidth = 1080, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(blob => { URL.revokeObjectURL(url); resolve(blob); }, "image/jpeg", quality);
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("uploadStatus");
+      const editId = document.getElementById("editId").value;
+      const file = document.getElementById("pFile").files[0];
+      let imageUrl = null, imagePath = document.getElementById("oldImagePath").value || null;
+      if (!editId && !file) return alert("Chagua picha ya bidhaa.");
+      if (file) {
+        status.textContent = "Ina-compress na kupakia picha...";
+        const blob = await compressImage(file);
+        const path = `items/${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
+        const { error: upErr } = await sb.storage.from(BUCKET_NAME).upload(path, blob, { contentType: "image/jpeg" });
+        if (upErr) return alert("Upload imefeli: " + upErr.message);
+        if (imagePath) await sb.storage.from(BUCKET_NAME).remove([imagePath]);
+        imagePath = path;
+        imageUrl = sb.storage.from(BUCKET_NAME).getPublicUrl(path).data.publicUrl;
+      }
+      const row = {
+        name: document.getElementById("pName").value.trim(),
+        price: Number(document.getElementById("pPrice").value),
+        category: document.getElementById("pCat").value,
+        description: document.getElementById("pDesc").value.trim(),
+        holiday_discount_pct: Number(document.getElementById("pDiscountPct").value || 0),
+        floor_price: document.getElementById("pFloorPrice").value ? Number(document.getElementById("pFloorPrice").value) : null
+      };
+      if (imageUrl) { row.image_url = imageUrl; row.image_path = imagePath; }
+      const res = editId ? await sb.from("products").update(row).eq("id", editId) : await sb.from("products").insert(row);
+      if (res.error) return alert("Imeshindwa kuhifadhi: " + res.error.message);
+      status.textContent = "Imehifadhiwa!";
+      e.target.reset(); document.getElementById("editId").value = ""; document.getElementById("oldImagePath").value = "";
+      await loadProducts(); renderAdminProducts();
+    });
+
+    function renderAdminProducts() {
+      document.getElementById("tabProducts").innerHTML = products.map(p => `
+        <div class="row-item">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <img src="${getProductImg(p)}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;" />
+            <div><strong>${p.name}</strong><br><small>${p.category} • TZS ${Number(p.price).toLocaleString()}</small></div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline" onclick="startEdit('${p.id}')">Hariri</button>
+            <button class="btn btn-danger" onclick="deleteProduct('${p.id}','${p.image_path || ""}')">Futa</button>
+          </div>
+        </div>
+      `).join("") || "<p style='color:var(--muted);'>Hakuna bidhaa.</p>";
+    }
+
+    function startEdit(id) {
+      const p = products.find(x => String(x.id) === String(id));
+      if (!p) return;
+      document.getElementById("editId").value = p.id;
+      document.getElementById("oldImagePath").value = p.image_path || "";
+      document.getElementById("pName").value = p.name;
+      document.getElementById("pPrice").value = p.price;
+      document.getElementById("pCat").value = p.category;
+      document.getElementById("pDesc").value = p.description || "";
+      document.getElementById("pDiscountPct").value = p.holiday_discount_pct || "";
+      document.getElementById("pFloorPrice").value = p.floor_price || "";
+      document.querySelector('[data-tab="tabAdd"]').click();
+    }
+
+    async function deleteProduct(id, path) {
+      if (!confirm("Futa bidhaa hii?")) return;
+      await sb.from("products").delete().eq("id", id);
+      if (path) await sb.storage.from(BUCKET_NAME).remove([path]);
+      await loadProducts(); renderAdminProducts();
+    }
+
+    async function renderAdminOrders() {
+      const { data } = await sb.from("orders").select("*").order("created_at", { ascending: false });
+      const list = data || [];
+      document.getElementById("orderBadge").textContent = list.length;
+      document.getElementById("tabOrders").innerHTML = list.map(o => `
+        <div class="row-item">
+          <div><strong>${o.customer_name}</strong> (${o.customer_phone}) • <span class="status-pill">${o.status}</span><br><small>${o.delivery_location} • TZS ${Number(o.total_amount).toLocaleString()}</small></div>
+          <select onchange="updateOrderStatus('${o.id}', this.value)">
+            ${["Pending","Confirmed","Delivered"].map(s => `<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+          </select>
+        </div>
+      `).join("") || "<p style='color:var(--muted);'>Hakuna oda.</p>";
+    }
+
+    async function updateOrderStatus(id, status) {
+      await sb.from("orders").update({ status }).eq("id", id);
+      renderAdminOrders();
+    }
+
+    document.getElementById("catBar").addEventListener("click", e => {
+      const card = e.target.closest(".cat-card");
+      if (!card) return;
+      document.querySelectorAll(".cat-card").forEach(c => c.classList.remove("active"));
+      card.classList.add("active");
+      activeCat = card.dataset.cat;
+      renderProducts();
+    });
+    document.getElementById("quickChips").addEventListener("click", e => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn) return;
+      document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeChip = btn.dataset.filter;
+      renderProducts();
+    });
+    document.getElementById("searchInput").addEventListener("input", renderProducts);
+    document.getElementById("sortSelect").addEventListener("change", renderProducts);
+
+    saveOrders();
+    loadProducts();
+  </script>
+</body>
+</html>
